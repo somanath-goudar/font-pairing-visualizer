@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://font-pairing-visualizer.vercel.app/sitemap.xml

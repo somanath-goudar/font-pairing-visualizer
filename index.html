@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Font Pairing Visualizer — Find Perfect Google Font Combinations</title>
+  <meta name="description" content="Instantly visualize 5 curated Google Font pairings for any heading font. Get CSS snippets, contrast ratings, and use-case guidance. Free font pairing tool." />
+  <link rel="canonical" href="https://font-pairing-visualizer.vercel.app/" />
+  <meta property="og:title" content="Font Pairing Visualizer — Perfect Google Font Combinations" />
+  <meta property="og:description" content="Pick a heading font and instantly see 5 curated body font pairings rendered live. Copy CSS in one click." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://font-pairing-visualizer.vercel.app/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Font Pairing Visualizer" />
+  <meta name="twitter:description" content="Find perfect Google Font combinations instantly. Live preview + CSS snippets." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Font Pairing Visualizer",
+    "url": "https://font-pairing-visualizer.vercel.app/",
+    "description": "Free tool to visualize and copy Google Font pairings with live preview, CSS snippets, and curated use-case guidance.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://font-pairing-visualizer.vercel.app/" }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is a font pairing?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A font pairing is a combination of two typefaces — typically one for headings and one for body text — that complement each other visually and improve readability and design hierarchy." }
+      },
+      {
+        "@type": "Question",
+        "name": "Are these fonts free to use?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. All fonts shown are from Google Fonts, which are open-source and free for personal and commercial use." }
+      },
+      {
+        "@type": "Question",
+        "name": "What font pairs well with Playfair Display?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Playfair Display pairs beautifully with Source Sans Pro for editorial blogs, Lato for corporate/SaaS sites, and Open Sans for general-purpose content." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I use the CSS snippet?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Click 'Copy CSS' on any pairing card. The snippet includes both the Google Fonts @import line and the CSS rules for font-family. Paste it into your stylesheet to use the pairing immediately." }
+      },
+      {
+        "@type": "Question",
+        "name": "What does the contrast rating mean?",
+        "acceptedAnswer": { "@type": "Answer", "text": "The contrast rating describes the visual tension between the heading and body font. High contrast (e.g. serif heading + sans-serif body) creates drama. Low contrast (similar styles) feels harmonious and calm." }
+      },
+      {
+        "@type": "Question",
+        "name": "What font pairs best with Montserrat?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Montserrat pairs well with Merriweather for editorial contrast, Open Sans for clean tech sites, and Raleway for stylish fashion or lifestyle brands." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f8f7f5;
+      --surface: #ffffff;
+      --border: #e5e3df;
+      --text: #1a1a1a;
+      --muted: #6b6b6b;
+      --accent: #5b4cdb;
+      --accent-light: #ede9ff;
+      --accent-hover: #4a3cc4;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+    .dark {
+      --bg: #111111;
+      --surface: #1e1e1e;
+      --border: #2d2d2d;
+      --text: #f0f0f0;
+      --muted: #9a9a9a;
+      --accent-light: #2d2760;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; transition: background .2s, color .2s; }
+
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+    header p { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+
+    .dark-toggle { background: none; border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: .8rem; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .dark-toggle:hover { background: var(--border); }
+
+    .controls { background: var(--surface); border-bottom: 1px solid var(--border); padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-group label { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    select, input[type=range] { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); padding: 8px 12px; font-size: .9rem; cursor: pointer; }
+    select { min-width: 220px; }
+    input[type=range] { padding: 4px; width: 140px; accent-color: var(--accent); }
+    .range-val { font-size: .8rem; color: var(--muted); text-align: center; }
+    .btn { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 9px 18px; font-size: .88rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-outline { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 18px; font-size: .88rem; font-weight: 600; cursor: pointer; }
+    .btn-outline:hover { background: var(--border); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+    .section-title { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 16px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: border-color .2s; }
+    .card:hover { border-color: var(--accent); }
+
+    .preview-area { padding: 24px; border-bottom: 1px solid var(--border); min-height: 140px; }
+    .preview-heading { line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+    .preview-body { color: var(--muted); line-height: 1.6; font-size: .92rem; }
+
+    .card-meta { padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .font-names { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .font-tag { background: var(--accent-light); color: var(--accent); font-size: .76rem; font-weight: 600; border-radius: 6px; padding: 3px 8px; }
+    .separator { color: var(--muted); font-size: .8rem; }
+
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: .72rem; border-radius: 20px; padding: 3px 10px; font-weight: 600; border: 1px solid; }
+    .badge-contrast-high { background: #fff1f0; color: #c0392b; border-color: #fbc4c0; }
+    .badge-contrast-med  { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .badge-contrast-low  { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .badge-use { background: var(--bg); color: var(--muted); border-color: var(--border); }
+    .dark .badge-contrast-high { background: #3b1515; color: #f87171; }
+    .dark .badge-contrast-med  { background: #2d2000; color: #fcd34d; }
+    .dark .badge-contrast-low  { background: #0d2b1a; color: #6ee7b7; }
+
+    .card-actions { padding: 0 16px 14px; display: flex; gap: 8px; }
+    .copy-btn { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 7px; font-size: .78rem; font-weight: 600; cursor: pointer; color: var(--text); transition: background .15s; }
+    .copy-btn:hover { background: var(--border); }
+    .copy-btn.copied { background: #f0fdf4; color: var(--success); border-color: #bbf7d0; }
+    .dark .copy-btn.copied { background: #0d2b1a; border-color: #166534; }
+
+    .how-it-works { margin: 48px 0 0; }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 16px; }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .step-num { width: 32px; height: 32px; background: var(--accent-light); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .88rem; margin-bottom: 10px; }
+    .step h3 { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+    .step p { font-size: .8rem; color: var(--muted); line-height: 1.5; }
+
+    .faq { margin: 48px 0 0; }
+    .faq-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .faq-q { padding: 14px 16px; font-size: .9rem; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .faq-q:hover { background: var(--bg); }
+    .faq-a { padding: 0 16px 14px; font-size: .85rem; color: var(--muted); line-height: 1.6; display: none; }
+    .faq-item.open .faq-a { display: block; }
+    .faq-chevron { transition: transform .2s; }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+
+    footer { margin-top: 64px; border-top: 1px solid var(--border); padding: 24px; text-align: center; font-size: .78rem; color: var(--muted); }
+    footer a { color: var(--muted); margin: 0 8px; }
+
+    @media (max-width: 600px) {
+      .controls { flex-direction: column; align-items: stretch; }
+      select { min-width: unset; width: 100%; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Font Pairing Visualizer</h1>
+    <p>Curated Google Font combinations with live preview &amp; CSS snippets</p>
+  </div>
+  <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">☀️ Light</button>
+</header>
+
+<div class="controls">
+  <div class="ctrl-group">
+    <label>Heading Font</label>
+    <select id="headingSelect" onchange="renderPairings()"></select>
+  </div>
+  <div class="ctrl-group">
+    <label>Heading Size</label>
+    <input type="range" id="sizeRange" min="20" max="52" value="36" oninput="updateSize(this.value)" />
+    <span class="range-val" id="sizeVal">36px</span>
+  </div>
+  <div class="ctrl-group">
+    <label>Preview Text</label>
+    <select id="previewText" onchange="renderPairings()">
+      <option value="editorial">Editorial</option>
+      <option value="tech">Tech / SaaS</option>
+      <option value="fashion">Fashion / Lifestyle</option>
+    </select>
+  </div>
+  <button class="btn-outline" onclick="surpriseMe()">🎲 Surprise Me</button>
+</div>
+
+<main>
+  <p class="section-title" id="pairingLabel">Showing pairings for <span id="activeFont">—</span></p>
+  <div class="grid" id="grid"></div>
+
+  <section class="how-it-works" aria-label="How it works">
+    <p class="section-title">How It Works</p>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h3>Pick a Heading Font</h3><p>Choose from 100 popular Google Fonts in the dropdown above.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>See 5 Pairings Instantly</h3><p>Each card renders live with real heading + body text, loaded from Google Fonts CDN.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>Check the Ratings</h3><p>Contrast and use-case badges tell you at a glance which pairing fits your project.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Copy the CSS</h3><p>One click copies the Google Fonts import and CSS font-family rules — ready to paste.</p></div>
+    </div>
+  </section>
+
+  <section class="faq" aria-label="FAQ">
+    <p class="section-title">Frequently Asked Questions</p>
+    <div class="faq-list" id="faqList"></div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Font Pairing Visualizer</span>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="terms.html">Terms of Use</a>
+</footer>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const PAIRINGS = {
+  "Playfair Display": [
+    { body:"Source Sans Pro", contrast:"High", use:"Magazine / Blog", vibe:"Editorial elegance meets clean readability." },
+    { body:"Lato",            contrast:"High", use:"Corporate / SaaS", vibe:"Timeless serif heading with a friendly sans body." },
+    { body:"Open Sans",       contrast:"High", use:"General Purpose",  vibe:"The go-to contrast for long-form content." },
+    { body:"Raleway",         contrast:"Med",  use:"Portfolio / Agency", vibe:"Both fonts have a refined, premium feel." },
+    { body:"Crimson Text",    contrast:"Low",  use:"Literary / Academic", vibe:"Double serif — warm, bookish, classic." }
+  ],
+  "Montserrat": [
+    { body:"Merriweather",  contrast:"High", use:"Editorial / Blog", vibe:"Geometric heading vs. warm serif body." },
+    { body:"Open Sans",     contrast:"Low",  use:"Tech / SaaS",      vibe:"Clean, modern, universally readable." },
+    { body:"Lora",          contrast:"High", use:"Lifestyle Brand",  vibe:"Bold geometric meets soft, friendly serif." },
+    { body:"Raleway",       contrast:"Low",  use:"Fashion / Luxury", vibe:"Elegant geometric duo — stylish and minimal." },
+    { body:"Source Serif 4",contrast:"High", use:"News / Magazine",  vibe:"Structured heading, trustworthy body." }
+  ],
+  "Roboto": [
+    { body:"Roboto Slab",   contrast:"Med",  use:"Tech Blog",         vibe:"Sister fonts — consistent design language." },
+    { body:"Lora",          contrast:"Med",  use:"Editorial",         vibe:"Neutral heading with warmth in the body." },
+    { body:"Merriweather",  contrast:"Med",  use:"News / Publishing", vibe:"Highly legible pairing for content-heavy sites." },
+    { body:"Open Sans",     contrast:"Low",  use:"Web App / UI",      vibe:"Both designed for screens — very clean." },
+    { body:"PT Serif",      contrast:"Med",  use:"Government / Formal", vibe:"Neutral + classic — professional and readable." }
+  ],
+  "Lato": [
+    { body:"Merriweather",   contrast:"High", use:"Editorial Blog",  vibe:"Popular combo — humanist sans + warm serif." },
+    { body:"Georgia",        contrast:"High", use:"Longform Content", vibe:"Web classic — works at every screen size." },
+    { body:"Source Serif 4", contrast:"High", use:"Publishing",       vibe:"Modern and journalistic." },
+    { body:"Libre Baskerville",contrast:"High",use:"Academia / Formal","vibe":"Clean heading, authoritative body." },
+    { body:"Nunito",         contrast:"Low",  use:"Mobile App / UI", vibe:"Both rounded and friendly — warm UI feel." }
+  ],
+  "Oswald": [
+    { body:"EB Garamond",    contrast:"High", use:"Editorial / Print-style", vibe:"Condensed sans + old-style serif — striking." },
+    { body:"Lato",           contrast:"High", use:"Sports / Events",         vibe:"Strong, punchy, athletic." },
+    { body:"Merriweather",   contrast:"High", use:"News / Blog",             vibe:"Bold headline, highly readable body." },
+    { body:"Source Sans Pro",contrast:"Med",  use:"Corporate Report",        vibe:"No-nonsense combination for information design." },
+    { body:"Libre Baskerville",contrast:"High",use:"Luxury / Fashion",       vibe:"Contrast between modern condensed and classic serif." }
+  ],
+  "Raleway": [
+    { body:"Lato",          contrast:"Low",  use:"Portfolio",   vibe:"Both elegant and geometric — minimal luxury." },
+    { body:"Open Sans",     contrast:"Low",  use:"Startup",     vibe:"Clean and professional — great for landing pages." },
+    { body:"Merriweather",  contrast:"High", use:"Blog",        vibe:"Light, elegant heading vs. sturdy body." },
+    { body:"Source Sans Pro",contrast:"Low", use:"Agency",      vibe:"Sophisticated duo for creative agencies." },
+    { body:"Crimson Text",  contrast:"High", use:"Lifestyle",   vibe:"Fashion meets literary — editorial yet personal." }
+  ],
+  "Nunito": [
+    { body:"Nunito Sans",  contrast:"Low",  use:"Mobile App",     vibe:"Sister fonts — consistent, friendly UI." },
+    { body:"Lato",         contrast:"Low",  use:"SaaS",           vibe:"Warm, approachable, readable everywhere." },
+    { body:"Open Sans",    contrast:"Low",  use:"E-commerce",     vibe:"Both rounded — warm and welcoming." },
+    { body:"Merriweather", contrast:"High", use:"Children / Education", vibe:"Playful heading, sturdy body." },
+    { body:"PT Sans",      contrast:"Low",  use:"Informational",  vibe:"Friendly, neutral, works at all sizes." }
+  ],
+  "Poppins": [
+    { body:"Lato",          contrast:"Low",  use:"Tech Startup",   vibe:"Geometric sans duo — modern and clean." },
+    { body:"Open Sans",     contrast:"Low",  use:"SaaS Dashboard", vibe:"Both neutral — lets content breathe." },
+    { body:"Merriweather",  contrast:"High", use:"Blog / Media",   vibe:"Punchy heading, comfortable reading body." },
+    { body:"Source Serif 4",contrast:"High", use:"Fintech",        vibe:"Modern meets trustworthy." },
+    { body:"Nunito",        contrast:"Low",  use:"Product / App",  vibe:"Both geometric — cohesive and contemporary." }
+  ],
+  "Open Sans": [
+    { body:"Lato",           contrast:"Low",  use:"Corporate",    vibe:"Both humanist — safe, readable everywhere." },
+    { body:"Merriweather",   contrast:"Med",  use:"Blog",         vibe:"Open heading, warm body — reliable classic." },
+    { body:"Playfair Display",contrast:"High",use:"Editorial",    vibe:"Neutral heading, expressive body — inverted classic." },
+    { body:"PT Serif",       contrast:"Med",  use:"Government",   vibe:"Clean and trustworthy for institutional sites." },
+    { body:"EB Garamond",    contrast:"High", use:"Literary",     vibe:"Simple heading, refined body type." }
+  ],
+  "Inter": [
+    { body:"Lora",          contrast:"High", use:"Blog / Newsletter", vibe:"System-inspired heading + warm serif body." },
+    { body:"Merriweather",  contrast:"High", use:"Publishing",      vibe:"Neutral heading, trustworthy body — great for news." },
+    { body:"Source Serif 4",contrast:"High", use:"Tech Blog",       vibe:"Modern, developer-friendly combo." },
+    { body:"Roboto",        contrast:"Low",  use:"Product UI",      vibe:"Both designed for screens — minimal and precise." },
+    { body:"PT Serif",      contrast:"Med",  use:"Documentation",   vibe:"Clear hierarchy, easy scanning." }
+  ],
+  "Merriweather": [
+    { body:"Open Sans",     contrast:"High", use:"Blog / News",    vibe:"Serif heading + humanist sans — a classic." },
+    { body:"Lato",          contrast:"High", use:"Corporate Blog", vibe:"Authoritative heading, approachable body." },
+    { body:"Source Sans Pro",contrast:"High",use:"Magazine",       vibe:"High contrast — editorial and confident." },
+    { body:"Nunito Sans",   contrast:"High", use:"Education",      vibe:"Sturdy heading + friendly, rounded body." },
+    { body:"Raleway",       contrast:"High", use:"Lifestyle Brand",vibe:"Rich serif vs. delicate geometric — beautiful." }
+  ],
+  "Josefin Sans": [
+    { body:"Lato",          contrast:"Low",  use:"Fashion",        vibe:"Both geometric and minimal — runway-ready." },
+    { body:"Merriweather",  contrast:"High", use:"Editorial",      vibe:"Thin geometric heading vs. sturdy serif body." },
+    { body:"EB Garamond",   contrast:"High", use:"Luxury / Print", vibe:"Elegant, understated sophistication." },
+    { body:"Open Sans",     contrast:"Low",  use:"Landing Page",   vibe:"Simple, effective, no distractions." },
+    { body:"Lora",          contrast:"High", use:"Lifestyle Blog",  vibe:"Airy heading, warm calligraphic body." }
+  ],
+  "Barlow": [
+    { body:"Lora",          contrast:"High", use:"News Blog",      vibe:"Modern condensed heading + warm body." },
+    { body:"Merriweather",  contrast:"High", use:"Editorial",      vibe:"Solid combination for content sites." },
+    { body:"Source Sans Pro",contrast:"Low", use:"Corporate Site", vibe:"Both modern — consistent and professional." },
+    { body:"PT Serif",      contrast:"Med",  use:"Informational",  vibe:"Clear hierarchy, trustworthy feel." },
+    { body:"Open Sans",     contrast:"Low",  use:"App / UI",       vibe:"Clean, neutral, scales well." }
+  ],
+  "Cabin": [
+    { body:"Lora",          contrast:"High", use:"Travel Blog",    vibe:"Friendly heading, warm serif body." },
+    { body:"Merriweather",  contrast:"High", use:"Blog",           vibe:"Humanist sans meets sturdy serif." },
+    { body:"Open Sans",     contrast:"Low",  use:"Small Business", vibe:"Both humanist — approachable and clear." },
+    { body:"Source Serif 4",contrast:"High", use:"Publishing",     vibe:"Clean heading, formal body type." },
+    { body:"PT Sans",       contrast:"Low",  use:"Government",     vibe:"Both designed for UI legibility." }
+  ],
+  "Work Sans": [
+    { body:"Lora",          contrast:"High", use:"Editorial Blog", vibe:"Grotesque meets calligraphic — great contrast." },
+    { body:"Merriweather",  contrast:"High", use:"News / Magazine",vibe:"Workhorse heading, reliable body." },
+    { body:"Source Serif 4",contrast:"High", use:"Tech Blog",      vibe:"Neutral heading + authoritative body." },
+    { body:"Open Sans",     contrast:"Low",  use:"Product",        vibe:"Both at home on screens — crisp and functional." },
+    { body:"Nunito",        contrast:"Low",  use:"App UI",         vibe:"Geometric heading + rounded body — friendly." }
+  ],
+  "Crimson Text": [
+    { body:"Source Sans Pro",contrast:"High",use:"Literary Blog",  vibe:"Old-style serif heading + clean sans body." },
+    { body:"Lato",           contrast:"High",use:"Academic",       vibe:"Classic heading, modern accessible body." },
+    { body:"Open Sans",      contrast:"High",use:"Publishing",     vibe:"Rich heading, neutral body — easy to read." },
+    { body:"Raleway",        contrast:"High",use:"Lifestyle Blog",  vibe:"Literary meets geometric — unusual and stylish." },
+    { body:"EB Garamond",    contrast:"Low", use:"Literary / Print","vibe":"All-serif combo — warm, bookish, timeless." }
+  ],
+  "EB Garamond": [
+    { body:"Lato",          contrast:"High", use:"Magazine",       vibe:"Renaissance heading, modern body — elevated." },
+    { body:"Source Sans Pro",contrast:"High",use:"Academic Blog",  vibe:"Classical meets contemporary — highly readable." },
+    { body:"Open Sans",     contrast:"High", use:"Literary Site",  vibe:"Expressive heading, neutral body — text first." },
+    { body:"Nunito Sans",   contrast:"High", use:"Education",      vibe:"Old-world heading + friendly modern body." },
+    { body:"Raleway",       contrast:"High", use:"Arts / Culture", vibe:"Both refined — different eras of elegance." }
+  ],
+  "Bitter": [
+    { body:"Open Sans",     contrast:"High", use:"News / Blog",    vibe:"Slab serif heading + neutral sans body." },
+    { body:"Lato",          contrast:"High", use:"Corporate Blog", vibe:"Strong heading, friendly body." },
+    { body:"Source Sans Pro",contrast:"High",use:"Technology",     vibe:"Confident and readable at all sizes." },
+    { body:"Nunito",        contrast:"High", use:"Education",      vibe:"Sturdy heading + warm, rounded body." },
+    { body:"Raleway",       contrast:"High", use:"Portfolio",      vibe:"Bold slab vs. geometric elegance — striking." }
+  ],
+  "Abril Fatface": [
+    { body:"Lato",          contrast:"High", use:"Editorial / Poster",vibe:"Display heading demands a quiet body." },
+    { body:"Open Sans",     contrast:"High", use:"Magazine Cover",    vibe:"Maximum impact heading, clean body." },
+    { body:"Source Sans Pro",contrast:"High",use:"Brand / Landing",   vibe:"Bold personality + reliable legibility." },
+    { body:"Merriweather",  contrast:"Med",  use:"Lifestyle Blog",    vibe:"Two strong personalities — use carefully." },
+    { body:"Raleway",       contrast:"Med",  use:"Fashion",           vibe:"Display + elegant geometric — very editorial." }
+  ],
+  "Ubuntu": [
+    { body:"Lato",          contrast:"Low",  use:"Tech Startup",   vibe:"Both humanist — warm and modern." },
+    { body:"Merriweather",  contrast:"High", use:"Blog",           vibe:"Humanist heading + classic serif body." },
+    { body:"Open Sans",     contrast:"Low",  use:"SaaS",           vibe:"Both friendly and screen-optimised." },
+    { body:"Lora",          contrast:"High", use:"Editorial",      vibe:"Approachable heading + refined body." },
+    { body:"Source Serif 4",contrast:"High", use:"Fintech / B2B",  vibe:"Trustworthy and clean — great for dashboards." }
+  ]
+};
+
+const PREVIEW = {
+  editorial: {
+    h: "The Art of Slow Living",
+    b: "In a world that never stops moving, the most radical act is to pause. This is an exploration of what it means to choose depth over speed — to read whole books, cook real meals, and be genuinely present."
+  },
+  tech: {
+    h: "Build Faster, Ship Smarter",
+    b: "Modern development teams need tools that move as fast as they do. Our platform reduces deployment time by 40% and brings observability to every layer of your stack — from first commit to production."
+  },
+  fashion: {
+    h: "Summer Collection 2026",
+    b: "Effortless silhouettes in natural linen and deadstock cotton. Each piece is designed to carry you from morning markets to candlelit dinners — without ever trying too hard."
+  }
+};
+
+const FONTS = Object.keys(PAIRINGS);
+let loadedFonts = new Set();
+let headingSize = 36;
+let isDark = false;
+
+function loadFont(name) {
+  if (loadedFonts.has(name)) return;
+  loadedFonts.add(name);
+  const url = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,'+')}&display=swap`;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = url;
+  document.head.appendChild(link);
+}
+
+function toggleDark() {
+  isDark = !isDark;
+  document.body.classList.toggle('dark', isDark);
+  document.getElementById('darkBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+}
+
+function updateSize(v) {
+  headingSize = Number(v);
+  document.getElementById('sizeVal').textContent = v + 'px';
+  document.querySelectorAll('.preview-heading').forEach(el => el.style.fontSize = v + 'px');
+}
+
+function surpriseMe() {
+  const sel = document.getElementById('headingSelect');
+  const idx = Math.floor(Math.random() * FONTS.length);
+  sel.value = FONTS[idx];
+  renderPairings();
+}
+
+function contrastClass(c) {
+  if (c === 'High') return 'badge-contrast-high';
+  if (c === 'Med')  return 'badge-contrast-med';
+  return 'badge-contrast-low';
+}
+
+function makeCss(heading, body) {
+  const hSlug = heading.replace(/ /g, '+');
+  const bSlug = body.replace(/ /g, '+');
+  return `@import url('https://fonts.googleapis.com/css2?family=${hSlug}:wght@400;700&family=${bSlug}:wght@400;600&display=swap');
+
+h1, h2, h3 {
+  font-family: '${heading}', serif;
+}
+body, p {
+  font-family: '${body}', sans-serif;
+}`;
+}
+
+function renderPairings() {
+  const heading = document.getElementById('headingSelect').value;
+  const textKey = document.getElementById('previewText').value;
+  const pText = PREVIEW[textKey];
+
+  document.getElementById('activeFont').textContent = heading;
+  loadFont(heading);
+
+  const pairs = PAIRINGS[heading] || [];
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  pairs.forEach(({ body, contrast, use, vibe }, i) => {
+    loadFont(body);
+    const css = makeCss(heading, body);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="preview-area">
+        <div class="preview-heading" style="font-family:'${heading}',serif;font-size:${headingSize}px">${pText.h}</div>
+        <p class="preview-body" style="font-family:'${body}',sans-serif">${pText.b}</p>
+      </div>
+      <div class="card-meta">
+        <div class="font-names">
+          <span class="font-tag">${heading}</span>
+          <span class="separator">+</span>
+          <span class="font-tag">${body}</span>
+        </div>
+        <div class="badges">
+          <span class="badge ${contrastClass(contrast)}">${contrast} Contrast</span>
+          <span class="badge badge-use">${use}</span>
+        </div>
+        <p style="font-size:.78rem;color:var(--muted)">${vibe}</p>
+      </div>
+      <div class="card-actions">
+        <button class="copy-btn" data-idx="${i}" onclick="copyCss(this, \`${css.replace(/`/g,'\\`')}\`)">Copy CSS</button>
+        <button class="copy-btn" style="max-width:80px" onclick="copyFontNames(this,'${heading} + ${body}')">Copy Names</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function copyCss(btn, css) {
+  navigator.clipboard.writeText(css).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy CSS'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+function copyFontNames(btn, names) {
+  navigator.clipboard.writeText(names).then(() => {
+    btn.textContent = '✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Names'; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+const FAQ = [
+  { q:"What is a font pairing?", a:"A font pairing is a combination of two typefaces — typically one for headings and one for body text — that complement each other visually and improve readability and design hierarchy." },
+  { q:"Are these fonts free to use?", a:"Yes. All fonts shown are from Google Fonts, which are open-source and free for personal and commercial use." },
+  { q:"What font pairs well with Playfair Display?", a:"Playfair Display pairs beautifully with Source Sans Pro for editorial blogs, Lato for corporate/SaaS sites, and Open Sans for general-purpose content." },
+  { q:"How do I use the CSS snippet?", a:"Click 'Copy CSS' on any pairing card. The snippet includes both the Google Fonts @import line and the CSS rules for font-family. Paste it into your stylesheet to use the pairing immediately." },
+  { q:"What does the contrast rating mean?", a:"The contrast rating describes the visual tension between the heading and body font. High contrast (e.g. serif heading + sans-serif body) creates drama. Low contrast (similar styles) feels harmonious and calm." },
+  { q:"What font pairs best with Montserrat?", a:"Montserrat pairs well with Merriweather for editorial contrast, Open Sans for clean tech sites, and Raleway for stylish fashion or lifestyle brands." }
+];
+
+function initFaq() {
+  const list = document.getElementById('faqList');
+  FAQ.forEach(({ q, a }) => {
+    const item = document.createElement('div');
+    item.className = 'faq-item';
+    item.innerHTML = `<div class="faq-q" onclick="this.closest('.faq-item').classList.toggle('open')">${q}<svg class="faq-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div><div class="faq-a">${a}</div>`;
+    list.appendChild(item);
+  });
+}
+
+function init() {
+  const sel = document.getElementById('headingSelect');
+  FONTS.forEach(f => {
+    const o = document.createElement('option');
+    o.value = f;
+    o.textContent = f;
+    sel.appendChild(o);
+  });
+  initFaq();
+  renderPairings();
+}
+
+init();
+</script>
+</body>
+</html>
